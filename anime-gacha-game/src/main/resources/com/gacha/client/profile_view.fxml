@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<AnchorPane prefWidth="760.0" prefHeight="380.0" styleClass="glass-panel" 
+            xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.gacha.client.controller.ProfileController"
+            style="-fx-background-color: rgba(15, 17, 30, 0.96); -fx-border-color: rgba(255, 196, 37, 0.3); -fx-border-width: 1.5px; -fx-background-radius: 8px; -fx-border-radius: 8px;">
+    
+    <!-- Left Section: Player Information -->
+    <VBox spacing="15.0" prefWidth="250.0" AnchorPane.leftAnchor="20.0" AnchorPane.topAnchor="35.0" AnchorPane.bottomAnchor="30.0">
+        <Label text="HỒ SƠ TRAINER" styleClass="title-label" style="-fx-font-size: 20px;"/>
+        <Region prefHeight="1" styleClass="sci-fi-divider"/>
+        
+        <VBox spacing="10.0" style="-fx-padding: 10px 0 0 0;">
+            <VBox spacing="2.0">
+                <Label text="TÊN NGƯỜI CHƠI:" styleClass="sub-title"/>
+                <Label fx:id="usernameLabel" text="Loading..." style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;"/>
+            </VBox>
+            
+            <VBox spacing="2.0">
+                <Label text="CẤP ĐỘ TÀI KHOẢN:" styleClass="sub-title"/>
+                <Label fx:id="levelLabel" text="Lv. --" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #FFC425;"/>
+            </VBox>
+            
+            <VBox spacing="2.0">
+                <Label text="LỰC CHIẾN ĐỘI HÌNH:" styleClass="sub-title"/>
+                <Label fx:id="powerLabel" text="-- LP" style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #ff2e3a;"/>
+            </VBox>
+            
+            <VBox spacing="2.0">
+                <Label text="NGÀY THAM GIA:" styleClass="sub-title"/>
+                <Label fx:id="dateLabel" text="----/--/--" style="-fx-font-size: 12px; -fx-text-fill: rgba(255, 255, 255, 0.6);"/>
+            </VBox>
+        </VBox>
+    </VBox>
+    
+    <!-- Right Section: Showcase Squad -->
+    <VBox spacing="12.0" AnchorPane.leftAnchor="290.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="35.0" AnchorPane.bottomAnchor="30.0">
+        <Label text="ĐỘI HÌNH TÂM ĐẮC" styleClass="title-label" style="-fx-font-size: 16px; -fx-text-fill: #FFC425;"/>
+        <Region prefHeight="1" styleClass="sci-fi-divider"/>
+        
+        <HBox spacing="12.0" alignment="CENTER_LEFT" VBox.vgrow="ALWAYS" style="-fx-padding: 5px 0 0 0;">
+            <StackPane fx:id="slot1" prefWidth="105.0" prefHeight="165.0" styleClass="gacha-card-mock"/>
+            <StackPane fx:id="slot2" prefWidth="105.0" prefHeight="165.0" styleClass="gacha-card-mock"/>
+            <StackPane fx:id="slot3" prefWidth="105.0" prefHeight="165.0" styleClass="gacha-card-mock"/>
+            <StackPane fx:id="slot4" prefWidth="105.0" prefHeight="165.0" styleClass="gacha-card-mock"/>
+        </HBox>
+    </VBox>
+    
+    <!-- Close Button -->
+    <Button text="✕" onAction="#handleClose" styleClass="btn-secondary" 
+            AnchorPane.rightAnchor="12.0" AnchorPane.topAnchor="12.0" 
+            style="-fx-font-size: 14px; -fx-padding: 4px 8px; -fx-min-width: 30px; -fx-min-height: 30px; -fx-background-radius: 50%; -fx-border-radius: 50%;"/>
+</AnchorPane>

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.gacha.client.controller.UserManagementController"
+      spacing="15.0" VBox.vgrow="ALWAYS">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <!-- Search Controls -->
+    <HBox spacing="15.0" alignment="CENTER_LEFT" styleClass="battle-control-bar">
+        <padding>
+            <Insets top="10" right="15" bottom="10" left="15"/>
+        </padding>
+        <Label text="Tìm kiếm người chơi:" style="-fx-font-weight: bold;"/>
+        <TextField fx:id="searchKeyword" promptText="Username/Email/Phone..." prefWidth="250.0"/>
+        <Button fx:id="searchBtn" text="🔍 Tìm kiếm" onAction="#handleSearch" styleClass="btn-secondary"/>
+        <Button fx:id="clearSearchBtn" text="❌ Reset" onAction="#handleClearSearch" styleClass="btn-secondary"/>
+    </HBox>
+
+    <!-- Main Workspace -->
+    <SplitPane dividerPositions="0.65" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+        <!-- Left Side: Table & Pagination -->
+        <VBox spacing="10.0" styleClass="glass-panel">
+            <TableView fx:id="usersTable" VBox.vgrow="ALWAYS" style="-fx-background-color: rgba(5,6,12,0.6);">
+                <columns>
+                    <TableColumn fx:id="colId" text="User ID" prefWidth="60.0"/>
+                    <TableColumn fx:id="colUsername" text="Username" prefWidth="100.0"/>
+                    <TableColumn fx:id="colRole" text="Vai trò (Role)" prefWidth="80.0"/>
+                    <TableColumn fx:id="colEmail" text="Email" prefWidth="120.0"/>
+                    <TableColumn fx:id="colPhone" text="Số điện thoại" prefWidth="100.0"/>
+                    <TableColumn fx:id="colGems" text="Ngọc (Gems)" prefWidth="80.0"/>
+                    <TableColumn fx:id="colLevel" text="Cấp độ" prefWidth="60.0"/>
+                    <TableColumn fx:id="colPower" text="Sức mạnh" prefWidth="85.0"/>
+                    <TableColumn fx:id="colStatus" text="Trạng thái" prefWidth="80.0"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+
+            <!-- Pagination -->
+            <HBox spacing="15.0" alignment="CENTER">
+                <Button fx:id="prevPageBtn" text="◀ Trước" onAction="#handlePrevPage" styleClass="btn-secondary"/>
+                <Label fx:id="pageLabel" text="Trang 1 / 1" styleClass="progress-label"/>
+                <Button fx:id="nextPageBtn" text="Sau ▶" onAction="#handleNextPage" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+
+        <!-- Right Side: Edit Form -->
+        <VBox spacing="12.0" styleClass="glass-panel">
+            <Label text="QUẢN LÝ TÀI KHOẢN" styleClass="title-label" style="-fx-font-size: 18px;"/>
+            <Separator/>
+
+            <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;" styleClass="no-border-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <GridPane hgap="10.0" vgap="12.0" style="-fx-background-color: transparent;">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="35"/>
+                            <ColumnConstraints percentWidth="65"/>
+                        </columnConstraints>
+
+                        <!-- User ID -->
+                        <Label text="User ID:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="idInput" editable="false" promptText="Tự sinh..." GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <!-- Username -->
+                        <Label text="Username:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="usernameInput" promptText="Tên đăng nhập..." GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <!-- Password -->
+                        <Label text="Mật khẩu:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <PasswordField fx:id="passwordInput" promptText="Nhập mật khẩu mới..." GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+
+                        <!-- Email -->
+                        <Label text="Email:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                        <TextField fx:id="emailInput" promptText="email@example.com" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+                        <!-- Phone -->
+                        <Label text="Số điện thoại:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                        <TextField fx:id="phoneInput" promptText="0123456789" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+                        <!-- Role -->
+                        <Label text="Vai trò:" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                        <ComboBox fx:id="roleInput" GridPane.columnIndex="1" GridPane.rowIndex="5" maxWidth="Infinity"/>
+
+                        <!-- Gems -->
+                        <Label text="Ngọc (Gems):" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+                        <TextField fx:id="gemsInput" text="0" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+
+                        <!-- Account Level -->
+                        <Label text="Cấp độ:" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+                        <TextField fx:id="levelInput" text="1" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+
+                        <!-- Power Rating -->
+                        <Label text="Đội hình lực chiến:" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+                        <TextField fx:id="powerInput" text="0" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+
+                        <!-- Status -->
+                        <Label text="Trạng thái:" GridPane.columnIndex="0" GridPane.rowIndex="9"/>
+                        <ComboBox fx:id="statusInput" GridPane.columnIndex="1" GridPane.rowIndex="9" maxWidth="Infinity"/>
+                    </GridPane>
+                </content>
+            </ScrollPane>
+
+            <Label fx:id="crudFeedbackLabel" text="" styleClass="login-status" wrapText="true" maxWidth="Infinity" alignment="CENTER"/>
+
+            <!-- Action buttons -->
+            <VBox spacing="8.0" alignment="CENTER">
+                <HBox spacing="10.0" alignment="CENTER">
+                    <Button fx:id="addBtn" text="➕ Tạo mới" onAction="#handleCreateUser" styleClass="btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="updateBtn" text="💾 Cập nhật" onAction="#handleUpdateUser" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity" disable="true"/>
+                </HBox>
+                <HBox spacing="10.0" alignment="CENTER">
+                    <Button fx:id="deleteBtn" text="🗑 Xoá TK" onAction="#handleDeleteUser" styleClass="btn-secondary" style="-fx-text-fill: #ff2e3a;" HBox.hgrow="ALWAYS" maxWidth="Infinity" disable="true"/>
+                    <Button fx:id="clearFormBtn" text="🧹 Xoá Form" onAction="#handleClearForm" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </SplitPane>
+</VBox>

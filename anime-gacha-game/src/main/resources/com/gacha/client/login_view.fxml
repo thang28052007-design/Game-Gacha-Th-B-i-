@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.gacha.client.controller.LoginController"
+      alignment="CENTER" spacing="0"
+      styleClass="login-root"
+      prefWidth="500" prefHeight="600">
+
+    <!-- Title Area -->
+    <VBox alignment="CENTER" spacing="5" styleClass="login-header">
+        <padding><Insets top="40" bottom="20"/></padding>
+        <Label text="🎴 ANIME GACHA REALM" styleClass="login-title"/>
+        <Label text="Card Collection Management System" styleClass="login-subtitle"/>
+    </VBox>
+
+    <!-- Login Form -->
+    <VBox alignment="CENTER" spacing="15" styleClass="login-form-container">
+        <padding><Insets top="20" right="60" bottom="20" left="60"/></padding>
+
+        <!-- Server Connection -->
+        <HBox spacing="10" alignment="CENTER">
+            <TextField fx:id="hostInput" promptText="Server Host" text="localhost" prefWidth="200" styleClass="login-field"/>
+            <TextField fx:id="portInput" promptText="Port" text="9020" prefWidth="80" styleClass="login-field"/>
+        </HBox>
+
+        <Separator/>
+
+        <!-- Username -->
+        <VBox spacing="5">
+            <Label text="Tên đăng nhập" styleClass="login-field-label"/>
+            <TextField fx:id="usernameInput" promptText="Nhập username..." styleClass="login-field"/>
+        </VBox>
+
+        <!-- Password -->
+        <VBox spacing="5">
+            <Label text="Mật khẩu" styleClass="login-field-label"/>
+            <PasswordField fx:id="passwordInput" promptText="Nhập mật khẩu..." styleClass="login-field" onAction="#handleLogin"/>
+        </VBox>
+
+        <!-- Email (for registration) -->
+        <VBox fx:id="emailBox" spacing="5" visible="false" managed="false">
+            <Label text="Email" styleClass="login-field-label"/>
+            <TextField fx:id="emailInput" promptText="email@example.com" styleClass="login-field"/>
+        </VBox>
+
+        <!-- Phone (for registration) -->
+        <VBox fx:id="phoneBox" spacing="5" visible="false" managed="false">
+            <Label text="Số điện thoại" styleClass="login-field-label"/>
+            <TextField fx:id="phoneInput" promptText="0123456789" styleClass="login-field"/>
+        </VBox>
+
+        <!-- Status Message -->
+        <Label fx:id="statusLabel" text="" styleClass="login-status" wrapText="true"/>
+
+        <!-- Buttons -->
+        <HBox spacing="15" alignment="CENTER">
+            <Button fx:id="loginBtn" text="🔑 ĐĂNG NHẬP" onAction="#handleLogin" styleClass="login-btn-primary" prefWidth="180"/>
+            <Button fx:id="registerBtn" text="📝 ĐĂNG KÝ" onAction="#handleRegister" styleClass="login-btn-secondary" prefWidth="180"/>
+        </HBox>
+
+        <Button fx:id="toggleRegisterBtn" text="Chưa có tài khoản? Đăng ký ngay" onAction="#toggleRegisterMode"
+                styleClass="login-btn-link"/>
+    </VBox>
+
+    <!-- Footer -->
+    <VBox alignment="CENTER" spacing="3">
+        <padding><Insets top="15" bottom="20"/></padding>
+        <Label text="Tài khoản mẫu: admin/admin123 hoặc user1/user123" styleClass="login-footer"/>
+        <Label text="Java Desktop Client/Server — Final Project 2026" styleClass="login-footer"/>
+    </VBox>
+</VBox>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+
+<fx:root type="javafx.scene.layout.StackPane" 
+         xmlns="http://javafx.com/javafx/11.0.1" 
+         xmlns:fx="http://javafx.com/fxml/1"
+         styleClass="gacha-card-mock">
+    
+    <!-- Lớp nền dưới cùng: ImageView hiển thị ảnh thẻ bài -->
+    <ImageView fx:id="imageView" preserveRatio="false"/>
+    
+    <!-- Lớp phủ phía trên (Overlay): VBox chứa các chỉ số -->
+    <VBox fx:id="statsContainer" alignment="BOTTOM_CENTER" styleClass="stats-container" StackPane.alignment="BOTTOM_CENTER">
+        <!-- Xếp các chỉ số nằm ngang cạnh nhau -->
+        <HBox fx:id="badgesRow" alignment="CENTER">
+            <Label fx:id="atkLabel" text="ATK: --"/>
+            <Label fx:id="defLabel" text="DEF: --"/>
+            <Label fx:id="hpLabel" text="HP: --"/>
+        </HBox>
+    </VBox>
+    
+    <!-- Nhãn khả năng đặc biệt (Buff / Heal) ở góc trên cùng bên trái -->
+    <Label fx:id="abilityLabel" visible="false" StackPane.alignment="TOP_LEFT"/>
+    
+    <!-- Nhãn phân lớp vai trò (Path) ở góc trên cùng bên phải -->
+    <Label fx:id="pathLabel" visible="false" StackPane.alignment="TOP_RIGHT"/>
+
+</fx:root>

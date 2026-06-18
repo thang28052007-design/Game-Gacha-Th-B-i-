@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.gacha.client.controller.MainController"
+            prefWidth="950.0" prefHeight="650.0">
+    <left>
+        <VBox spacing="15.0" styleClass="glass-panel" prefWidth="250.0">
+            <padding>
+                <Insets top="15" right="15" bottom="15" left="15"/>
+            </padding>
+            
+            <Label text="PLAYER PROFILE" styleClass="sub-title"/>
+            <VBox spacing="8.0">
+                <HBox spacing="5.0">
+                    <Label text="Trainer:" style="-fx-font-weight: bold;"/>
+                    <Label fx:id="usernameLabel" text="--" style="-fx-text-fill: #00d4ff;"/>
+                </HBox>
+                <HBox spacing="5.0">
+                    <Label text="Quyền:" style="-fx-font-weight: bold;"/>
+                    <Label fx:id="roleLabel" text="USER" style="-fx-text-fill: #ff2e3a;"/>
+                </HBox>
+                <Label fx:id="gemsLabel" text="Gems: -- 💎" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #FFC425;"/>
+            </VBox>
+
+            <Button fx:id="disconnectBtn" text="🚪 Đăng xuất (Disconnect)" onAction="#handleDisconnect" maxWidth="Infinity" styleClass="btn-secondary"/>
+
+            <Separator/>
+
+            <Label text="GACHA GUARANTEE" styleClass="sub-title"/>
+            <VBox spacing="5.0">
+                <Label fx:id="pityLabel" text="Pity Progress: 0/80"/>
+                <ProgressBar fx:id="pityProgressBar" progress="0.0" maxWidth="Infinity"/>
+            </VBox>
+
+            <Separator fx:id="debugSeparator"/>
+
+            <Label fx:id="debugTitleLabel" text="DEBUG TESTING" styleClass="sub-title"/>
+            <Button fx:id="cheatBtn" text="🔮 DEBUG: +9999 Ngọc" onAction="#handleCheatAddGems" maxWidth="Infinity" style="-fx-background-color: linear-gradient(to bottom, rgba(255,196,37,0.85), rgba(228,170,20,0.9)); -fx-text-fill: #0a0b14; -fx-border-color: rgba(214,17,25,0.5); -fx-border-width: 1px; -fx-background-radius: 3px; -fx-border-radius: 3px; -fx-font-weight: bold;"/>
+            <Button fx:id="cheatAllCardsBtn" text="🂴 DEBUG: Sở hữu tất cả nhân vật" onAction="#handleCheatAllCards" maxWidth="Infinity" style="-fx-background-color: linear-gradient(to bottom, rgba(124,58,237,0.8), rgba(100,40,200,0.9)); -fx-text-fill: #FFFFFF; -fx-border-color: rgba(255,196,37,0.4); -fx-border-width: 1px; -fx-background-radius: 3px; -fx-border-radius: 3px; -fx-font-weight: bold; -fx-font-size: 11px;"/>
+
+            <Separator/>
+            
+            <Label text="CONNECTION STATUS" styleClass="sub-title"/>
+            <Label fx:id="statusLabel" text="OFFLINE" style="-fx-text-fill: #ff2e3a; -fx-font-weight: bold;"/>
+        </VBox>
+    </left>
+    <center>
+        <VBox spacing="15.0">
+            <padding>
+                <Insets top="15" right="15" bottom="15" left="15"/>
+            </padding>
+            <HBox alignment="CENTER_LEFT">
+                <Label text="ANIME GACHA REALM" styleClass="title-label"/>
+            </HBox>
+
+            <TabPane fx:id="mainTabPane" VBox.vgrow="ALWAYS" tabClosingPolicy="UNAVAILABLE">
+                <!-- Dashboard Tab -->
+                <Tab fx:id="dashboardTab" text="Dashboard">
+                    <fx:include source="dashboard_view.fxml" fx:id="dashboard"/>
+                </Tab>
+
+                <!-- Chat Lounge Tab -->
+                <Tab text="Chat Lounge">
+                    <VBox spacing="10.0">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10"/>
+                        </padding>
+                        <TextArea fx:id="chatArea" editable="false" VBox.vgrow="ALWAYS" wrapText="true"/>
+                        <HBox spacing="10.0" alignment="CENTER_LEFT">
+                            <TextField fx:id="receiverInput" promptText="Whisper (Optional)" prefWidth="120.0"/>
+                            <TextField fx:id="messageInput" promptText="Type message here..." HBox.hgrow="ALWAYS" onAction="#handleSendMessage"/>
+                            <Button fx:id="sendBtn" text="Send" onAction="#handleSendMessage" styleClass="btn-secondary"/>
+                        </HBox>
+                    </VBox>
+                </Tab>
+
+                <!-- Summon Gates Tab -->
+                <Tab text="Summon Gates">
+                    <StackPane fx:id="summonTabContainer">
+                        <VBox fx:id="summonMainVBox" spacing="15.0" alignment="CENTER" styleClass="glass-panel">
+                            <padding>
+                                <Insets top="15" right="15" bottom="15" left="15"/>
+                            </padding>
+                            
+                            <Label text="Summon powerful anime characters! (160 Ngọc / lượt)" style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 14px;"/>
+                            
+                            <!-- Scrollable container for flexible multi-card flows (x1/x10) -->
+                            <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;" styleClass="no-border-scroll">
+                                <FlowPane fx:id="cardsFlowPane" hgap="15.0" vgap="15.0" alignment="CENTER">
+                                    <padding>
+                                        <Insets top="10" right="10" bottom="10" left="10"/>
+                                    </padding>
+                                    <!-- Programmatically populated with flipping cards -->
+                                    <StackPane prefWidth="200.0" prefHeight="280.0" styleClass="gacha-card-mock">
+                                        <VBox alignment="CENTER" spacing="10.0">
+                                            <Label text="GATE READY" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #FFC425;"/>
+                                            <Label text="Roll x1 or x10 below" style="-fx-text-fill: rgba(255,255,255,0.35); -fx-font-size: 11px;"/>
+                                        </VBox>
+                                    </StackPane>
+                                </FlowPane>
+                            </ScrollPane>
+    
+                            <HBox spacing="15.0" alignment="CENTER">
+                                <Button fx:id="summonX1Btn" text="SUMMON x1" onAction="#handleSummonX1" styleClass="btn-action"/>
+                                <Button fx:id="summonX10Btn" text="SUMMON x10" onAction="#handleSummonX10" styleClass="btn-action"/>
+                            </HBox>
+                        </VBox>
+                    </StackPane>
+                </Tab>
+
+                <!-- Collection Tab -->
+                <Tab fx:id="collectionTab" text="My Collection">
+                    <VBox spacing="10.0">
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10"/>
+                        </padding>
+                        <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                            <Label text="Filter Rarity:"/>
+                            <ComboBox fx:id="rarityFilter" prefWidth="120.0"/>
+                            <Label text="Filter Path:"/>
+                            <ComboBox fx:id="pathFilter" prefWidth="120.0"/>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Button fx:id="refreshCollectionBtn" text="Refresh Inventory" onAction="#handleRefreshCollection" styleClass="btn-secondary"/>
+                        </HBox>
+                        <ScrollPane fitToWidth="true" fitToHeight="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;" styleClass="no-border-scroll">
+                            <FlowPane fx:id="collectionFlowPane" hgap="15.0" vgap="15.0">
+                                <padding>
+                                    <Insets top="10" right="10" bottom="10" left="10"/>
+                                </padding>
+                                <!-- Programmatically populated with user's inventory -->
+                            </FlowPane>
+                        </ScrollPane>
+                    </VBox>
+                </Tab>
+
+                <!-- Lineup Management Tab -->
+                <Tab text="Lineup Management">
+                    <fx:include source="lineup_view.fxml" fx:id="lineup"/>
+                </Tab>
+
+                <!-- Vượt ải Tab -->
+                <Tab text="Vượt ải (Battle)">
+                    <fx:include source="battle_view.fxml" fx:id="battle"/>
+                </Tab>
+
+                <!-- Leaderboard Tab -->
+                <Tab fx:id="leaderboardTab" text="Leaderboard">
+                    <fx:include source="leaderboard_view.fxml" fx:id="leaderboard"/>
+                </Tab>
+
+                <!-- Card Management Tab (Admin only) -->
+                <Tab fx:id="cardManagementTab" text="Card Management">
+                    <fx:include source="card_management_view.fxml" fx:id="cardManagement"/>
+                </Tab>
+
+                <!-- User Management Tab (Admin only) -->
+                <Tab fx:id="userManagementTab" text="User Management">
+                    <fx:include source="user_management_view.fxml" fx:id="userManagement"/>
+                </Tab>
+
+                <!-- Import/Export Tab (Admin only) -->
+                <Tab fx:id="importExportTab" text="Import/Export XML">
+                    <fx:include source="import_export_view.fxml" fx:id="importExport"/>
+                </Tab>
+            </TabPane>
+        </VBox>
+    </center>
+</BorderPane>

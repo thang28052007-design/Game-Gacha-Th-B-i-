@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.gacha.client.controller.CardManagementController"
+      spacing="15.0" VBox.vgrow="ALWAYS">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <!-- Header & Search controls -->
+    <HBox spacing="15.0" alignment="CENTER_LEFT" styleClass="battle-control-bar">
+        <padding>
+            <Insets top="10" right="15" bottom="10" left="15"/>
+        </padding>
+        <Label text="Tìm kiếm thẻ:" style="-fx-font-weight: bold;"/>
+        <TextField fx:id="searchKeyword" promptText="Tên nhân vật/ID..." prefWidth="150.0"/>
+        
+        <Label text="Độ hiếm:"/>
+        <ComboBox fx:id="searchRarity" prefWidth="100.0"/>
+        
+        <Label text="Vận mệnh:"/>
+        <ComboBox fx:id="searchPath" prefWidth="110.0"/>
+        
+        <Button fx:id="searchBtn" text="🔍 Tìm kiếm" onAction="#handleSearch" styleClass="btn-secondary"/>
+        <Button fx:id="clearSearchBtn" text="❌ Reset" onAction="#handleClearSearch" styleClass="btn-secondary"/>
+    </HBox>
+
+    <!-- Main Workspace: Table & Form -->
+    <SplitPane dividerPositions="0.65" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+        <!-- Left Side: Table & Pagination -->
+        <VBox spacing="10.0" styleClass="glass-panel">
+            <TableView fx:id="cardsTable" VBox.vgrow="ALWAYS" style="-fx-background-color: rgba(5,6,12,0.6);">
+                <columns>
+                    <TableColumn fx:id="colId" text="Card ID" prefWidth="75.0"/>
+                    <TableColumn fx:id="colName" text="Tên nhân vật" prefWidth="120.0"/>
+                    <TableColumn fx:id="colRarity" text="Độ hiếm" prefWidth="90.0"/>
+                    <TableColumn fx:id="colPath" text="Vận mệnh" prefWidth="90.0"/>
+                    <TableColumn fx:id="colAtk" text="ATK" prefWidth="60.0"/>
+                    <TableColumn fx:id="colDef" text="DEF" prefWidth="60.0"/>
+                    <TableColumn fx:id="colHp" text="HP" prefWidth="60.0"/>
+                    <TableColumn fx:id="colAbility" text="Thiên phú" prefWidth="90.0"/>
+                </columns>
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+            </TableView>
+
+            <!-- Pagination bar -->
+            <HBox spacing="15.0" alignment="CENTER" style="-fx-padding: 5 0 0 0;">
+                <Button fx:id="prevPageBtn" text="◀ Trước" onAction="#handlePrevPage" styleClass="btn-secondary"/>
+                <Label fx:id="pageLabel" text="Trang 1 / 1" styleClass="progress-label"/>
+                <Button fx:id="nextPageBtn" text="Sau ▶" onAction="#handleNextPage" styleClass="btn-secondary"/>
+            </HBox>
+        </VBox>
+
+        <!-- Right Side: Edit Form -->
+        <VBox spacing="12.0" styleClass="glass-panel">
+            <Label text="CHI TIẾT THẺ BÀI" styleClass="title-label" style="-fx-font-size: 18px;"/>
+            <Separator/>
+            
+            <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;" styleClass="no-border-scroll" VBox.vgrow="ALWAYS">
+                <content>
+                    <GridPane hgap="10.0" vgap="12.0" style="-fx-background-color: transparent;">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="35"/>
+                            <ColumnConstraints percentWidth="65"/>
+                        </columnConstraints>
+                        
+                        <!-- Card ID -->
+                        <Label text="Card ID:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <TextField fx:id="cardIdInput" promptText="Ví dụ: HD01" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <!-- Card Name -->
+                        <Label text="Tên nhân vật:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="nameInput" promptText="Tên hiển thị..." GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <!-- Rarity -->
+                        <Label text="Độ hiếm:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <ComboBox fx:id="rarityInput" GridPane.columnIndex="1" GridPane.rowIndex="2" maxWidth="Infinity"/>
+
+                        <!-- Path -->
+                        <Label text="Vận mệnh:" GridPane.columnIndex="0" GridPane.rowIndex="3"/>
+                        <ComboBox fx:id="pathInput" GridPane.columnIndex="1" GridPane.rowIndex="3" maxWidth="Infinity"/>
+
+                        <!-- ATK -->
+                        <Label text="ATK:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+                        <TextField fx:id="atkInput" text="100" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+
+                        <!-- DEF -->
+                        <Label text="DEF:" GridPane.columnIndex="0" GridPane.rowIndex="5"/>
+                        <TextField fx:id="defInput" text="100" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+
+                        <!-- HP -->
+                        <Label text="HP:" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+                        <TextField fx:id="hpInput" text="500" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+
+                        <!-- Special Ability -->
+                        <Label text="Thiên phú:" GridPane.columnIndex="0" GridPane.rowIndex="7"/>
+                        <ComboBox fx:id="abilityInput" GridPane.columnIndex="1" GridPane.rowIndex="7" maxWidth="Infinity"/>
+                    </GridPane>
+                </content>
+            </ScrollPane>
+
+            <!-- Result Feedback -->
+            <Label fx:id="crudFeedbackLabel" text="" styleClass="login-status" wrapText="true" maxWidth="Infinity" alignment="CENTER"/>
+
+            <!-- Action buttons -->
+            <VBox spacing="8.0" alignment="CENTER">
+                <HBox spacing="10.0" alignment="CENTER">
+                    <Button fx:id="addBtn" text="➕ Tạo mới" onAction="#handleCreateCard" styleClass="btn-primary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Button fx:id="updateBtn" text="💾 Cập nhật" onAction="#handleUpdateCard" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity" disable="true"/>
+                </HBox>
+                <HBox spacing="10.0" alignment="CENTER">
+                    <Button fx:id="deleteBtn" text="🗑 Xoá thẻ" onAction="#handleDeleteCard" styleClass="btn-secondary" style="-fx-text-fill: #ff2e3a;" HBox.hgrow="ALWAYS" maxWidth="Infinity" disable="true"/>
+                    <Button fx:id="clearFormBtn" text="🧹 Xoá Form" onAction="#handleClearForm" styleClass="btn-secondary" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                </HBox>
+            </VBox>
+        </VBox>
+    </SplitPane>
+</VBox>

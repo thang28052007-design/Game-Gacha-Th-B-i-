@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.gacha.client.controller.ImportExportController"
+      spacing="15.0" VBox.vgrow="ALWAYS">
+    <padding>
+        <Insets top="15" right="15" bottom="15" left="15"/>
+    </padding>
+
+    <!-- Header -->
+    <VBox spacing="5.0">
+        <Label text="📤 NHẬP &amp; XUẤT DANH MỤC THẺ BÀI (XML)" styleClass="title-label"/>
+        <Label text="Tính năng dành cho Quản trị viên để sao lưu dữ liệu hoặc thêm mới danh mục thẻ bài hàng loạt thông qua file XML." style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 13px;"/>
+    </VBox>
+
+    <HBox spacing="15.0" VBox.vgrow="ALWAYS">
+        <!-- Left Pane: Export Section -->
+        <VBox spacing="10.0" styleClass="glass-panel" HBox.hgrow="ALWAYS">
+            <Label text="XUẤT DỮ LIỆU CÁC THẺ RA XML" styleClass="sub-title"/>
+            <Label text="Tải xuống toàn bộ cấu hình thẻ hiện tại từ database để lưu trữ dạng XML." style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 11px;"/>
+            
+            <HBox spacing="10.0">
+                <Button fx:id="exportBtn" text="📤 Lấy dữ liệu XML từ Server" onAction="#handleExportXml" styleClass="btn-primary"/>
+                <Button fx:id="saveFileBtn" text="💾 Lưu thành file..." onAction="#handleSaveFile" styleClass="btn-secondary" disable="true"/>
+            </HBox>
+
+            <Label text="Nội dung XML xuất ra:"/>
+            <TextArea fx:id="xmlOutputArea" editable="false" wrapText="true" VBox.vgrow="ALWAYS"
+                      style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;"/>
+        </VBox>
+
+        <!-- Right Pane: Import Section -->
+        <VBox spacing="10.0" styleClass="glass-panel" HBox.hgrow="ALWAYS">
+            <Label text="NHẬP DỮ LIỆU THẺ TỪ FILE XML" styleClass="sub-title"/>
+            <Label text="Nhập các thẻ bài mới từ file XML hoặc dán nội dung XML vào ô dưới đây." style="-fx-text-fill: rgba(255,255,255,0.4); -fx-font-size: 11px;"/>
+
+            <HBox spacing="10.0">
+                <Button fx:id="selectFileBtn" text="📂 Chọn file XML..." onAction="#handleSelectFile" styleClass="btn-secondary"/>
+                <Button fx:id="importBtn" text="📥 Tiến hành Nhập XML" onAction="#handleImportXml" styleClass="btn-primary"/>
+            </HBox>
+
+            <Label text="Nội dung XML cần nhập (hoặc dán trực tiếp):"/>
+            <TextArea fx:id="xmlInputArea" wrapText="true" VBox.vgrow="ALWAYS"
+                      promptText="Dán XML hoặc nhấn chọn file ở trên..."
+                      style="-fx-font-family: 'Consolas', monospace; -fx-font-size: 12px;"/>
+        </VBox>
+    </HBox>
+
+    <!-- Global feedback label -->
+    <Label fx:id="statusFeedbackLabel" text="" styleClass="login-status" alignment="CENTER" wrapText="true" maxWidth="Infinity"/>
+</VBox>

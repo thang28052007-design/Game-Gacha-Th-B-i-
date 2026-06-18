@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10.0" xmlns="http://javafx.com/javafx/11.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.gacha.client.controller.LeaderboardController"
+      style="-fx-background-color: transparent;">
+    <padding>
+        <Insets top="10" right="10" bottom="10" left="10"/>
+    </padding>
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <Label text="REAL-TIME GLOBAL RANKING" styleClass="sub-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="refreshLeaderboardBtn" text="Refresh Rankings" onAction="#handleRefreshLeaderboard" styleClass="btn-secondary"/>
+    </HBox>
+    <TableView fx:id="leaderboardTable" VBox.vgrow="ALWAYS" styleClass="glass-panel" style="-fx-padding: 0;">
+        <columns>
+            <TableColumn fx:id="rankColumn" text="Hạng" prefWidth="80.0" reorderable="false"/>
+            <TableColumn fx:id="usernameColumn" text="Tên Trainer" prefWidth="200.0" reorderable="false"/>
+            <TableColumn fx:id="levelColumn" text="Cấp độ" prefWidth="100.0" reorderable="false"/>
+            <TableColumn fx:id="powerColumn" text="Tổng Lực Chiến" prefWidth="150.0" reorderable="false"/>
+        </columns>
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+    </TableView>
+</VBox>
