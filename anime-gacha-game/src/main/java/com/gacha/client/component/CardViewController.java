@@ -156,10 +156,16 @@ public class CardViewController {
         if (imagePath != null && !imagePath.isEmpty()) {
             try {
                 java.net.URL imgUrl = getClass().getResource(imagePath);
+                if (imgUrl == null && imagePath.startsWith("/")) {
+                    imgUrl = Thread.currentThread().getContextClassLoader().getResource(imagePath.substring(1));
+                }
                 if (imgUrl != null) {
                     imageView.setImage(new Image(imgUrl.toExternalForm()));
                 } else {
                     java.net.URL defaultUrl = getClass().getResource("/com/gacha/client/images/card_back.png");
+                    if (defaultUrl == null) {
+                        defaultUrl = Thread.currentThread().getContextClassLoader().getResource("com/gacha/client/images/card_back.png");
+                    }
                     if (defaultUrl != null) {
                         imageView.setImage(new Image(defaultUrl.toExternalForm()));
                     }

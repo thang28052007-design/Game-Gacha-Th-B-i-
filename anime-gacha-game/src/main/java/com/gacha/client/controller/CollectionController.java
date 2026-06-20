@@ -109,6 +109,9 @@ public class CollectionController {
             try {
                 String imgPath = card.getImagePath();
                 java.net.URL imgUrl = getClass().getResource(imgPath);
+                if (imgUrl == null && imgPath != null && imgPath.startsWith("/")) {
+                    imgUrl = Thread.currentThread().getContextClassLoader().getResource(imgPath.substring(1));
+                }
                 if (imgUrl != null) {
                     Image img = new Image(imgUrl.toExternalForm());
                     cardImage.setImage(img);

@@ -1,42 +1,43 @@
 package com.gacha.server.dao;
 
-import com.gacha.server.DatabaseConnection;
+import com.gacha.server.config.HibernateUtil;
+import com.gacha.server.entity.SystemLogEntity;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
 
-import java.sql.*;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * SystemLogDAO handles logging of all system activities to the system_logs table.
- * Logs include: login, CRUD operations, import/export, errors, etc.
- * 
- * Log format: timestamp | username | action | detail | status
- * Example: 2026-06-19 10:30:22 | admin | CREATE_CARD | Created card HD_C7 | SUCCESS
+ * SystemLogDAO handles logging of all system activities to the system_logs table using Hibernate.
  */
 public class SystemLogDAO {
 
     /**
      * Insert a log entry.
-     *
-     * @param username The user performing the action (can be null for system events)
-     * @param action   The action type (e.g., LOGIN, CREATE_CARD, DELETE_USER, EXPORT_XML)
-     * @param detail   Detailed description of the action
-     * @param status   Result status (SUCCESS, FAILED, ERROR)
      */
     public void log(String username, String action, String detail, String status) {
-        String sql = "INSERT INTO system_logs (username, action, detail, status) VALUES (?, ?, ?, ?)";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            stmt.setString(2, action);
-            stmt.setString(3, detail);
-            stmt.setString(4, status);
-            stmt.executeUpdate();
-        } catch (SQLException e) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Transaction tx = session.beginTransaction();
+            try {
+                SystemLogEntity log = new SystemLogEntity();
+                log.setUsername(username);
+                log.setAction(action);
+                log.setDetail(detail);
+                log.setStatus(status);
+                
+                session.persist(log);
+                tx.commit();
+            } catch (Exception e) {
+                tx.rollback();
+                throw e;
+            }
+        } catch (Exception e) {
             // Fallback to console if DB logging fails
-            System.err.println("[SystemLogDAO] " + 
+            System.err.println("[SystemLogDAO-Fallback] " + 
                 new Timestamp(System.currentTimeMillis()) + " | " + 
                 username + " | " + action + " | " + detail + " | " + status);
             System.err.println("[SystemLogDAO] DB log error: " + e.getMessage());
@@ -48,24 +49,24 @@ public class SystemLogDAO {
      */
     public List<Map<String, Object>> findAll(int page, int pageSize) {
         List<Map<String, Object>> logs = new ArrayList<>();
-        String sql = "SELECT * FROM system_logs ORDER BY log_timestamp DESC LIMIT ? OFFSET ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, pageSize);
-            stmt.setInt(2, (page - 1) * pageSize);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    Map<String, Object> entry = new HashMap<>();
-                    entry.put("id", rs.getInt("id"));
-                    entry.put("timestamp", rs.getTimestamp("log_timestamp").toString());
-                    entry.put("username", rs.getString("username"));
-                    entry.put("action", rs.getString("action"));
-                    entry.put("detail", rs.getString("detail"));
-                    entry.put("status", rs.getString("status"));
-                    logs.add(entry);
-                }
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            List<SystemLogEntity> entities = session.createQuery(
+                    "from SystemLogEntity order by logTimestamp desc", SystemLogEntity.class)
+                    .setFirstResult((page - 1) * pageSize)
+                    .setMaxResults(pageSize)
+                    .getResultList();
+
+            for (SystemLogEntity entity : entities) {
+                Map<String, Object> entry = new HashMap<>();
+                entry.put("id", entity.getId());
+                entry.put("timestamp", entity.getLogTimestamp() != null ? entity.getLogTimestamp().toString() : "");
+                entry.put("username", entity.getUsername());
+                entry.put("action", entity.getAction());
+                entry.put("detail", entity.getDetail());
+                entry.put("status", entity.getStatus());
+                logs.add(entry);
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.err.println("[SystemLogDAO] findAll error: " + e.getMessage());
         }
         return logs;
@@ -75,14 +76,12 @@ public class SystemLogDAO {
      * Count total log entries.
      */
     public int count() {
-        String sql = "SELECT COUNT(*) FROM system_logs";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Long count = session.createQuery(
+                    "select count(s) from SystemLogEntity s", Long.class)
+                    .getSingleResult();
+            return count != null ? count.intValue() : 0;
+        } catch (Exception e) {
             System.err.println("[SystemLogDAO] count error: " + e.getMessage());
         }
         return 0;

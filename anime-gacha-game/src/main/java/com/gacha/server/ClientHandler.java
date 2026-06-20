@@ -26,6 +26,11 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.*;
 
+import com.gacha.server.config.HibernateUtil;
+import com.gacha.server.entity.UserEntity;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+
 /**
  * ClientHandler executes in a separate thread for each client.
  * Routes requests to appropriate Service/DAO layer methods.
@@ -362,31 +367,23 @@ public class ClientHandler implements Runnable {
             }
         }
 
-        // DATABASE TRANSACTION: Update gems
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            conn.setAutoCommit(false);
+        // HIBERNATE TRANSACTION: Update gems
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Transaction tx = session.beginTransaction();
             try {
-                try (PreparedStatement stmt = conn.prepareStatement(
-                        "UPDATE users SET gems = gems - ? WHERE username = ?")) {
-                    stmt.setInt(1, cost);
-                    stmt.setString(2, username);
-                    stmt.executeUpdate();
+                UserEntity userEntity = session.createQuery(
+                        "from UserEntity where username = :username", UserEntity.class)
+                        .setParameter("username", username)
+                        .uniqueResult();
+                if (userEntity != null) {
+                    userEntity.setGems(userEntity.getGems() - cost + totalRefunded);
+                    session.merge(userEntity);
                 }
-                if (totalRefunded > 0) {
-                    try (PreparedStatement stmt = conn.prepareStatement(
-                            "UPDATE users SET gems = gems + ? WHERE username = ?")) {
-                        stmt.setInt(1, totalRefunded);
-                        stmt.setString(2, username);
-                        stmt.executeUpdate();
-                    }
-                }
-                conn.commit();
-            } catch (SQLException e) {
-                conn.rollback();
-                throw e;
+                tx.commit();
+            } catch (Exception e) {
+                tx.rollback();
+                System.err.println("[Hibernate-Warning] Gems transaction failed: " + e.getMessage());
             }
-        } catch (SQLException e) {
-            System.err.println("[DB-Warning] Gems transaction failed: " + e.getMessage());
         }
 
         logDAO.log(username, "SUMMON", "Summoned " + count + " cards (cost: " + cost + ", refund: " + totalRefunded + ")", "SUCCESS");
@@ -616,15 +613,23 @@ public class ClientHandler implements Runnable {
         else if (result.getReachedWave() == 3) { goldReward = 500; }
 
         if (goldReward > 0 || gemsReward > 0) {
-            try (Connection conn = DatabaseConnection.getConnection();
-                 PreparedStatement stmt = conn.prepareStatement(
-                     "UPDATE users SET currency = currency + ?, gems = gems + ? WHERE username = ?")) {
-                stmt.setInt(1, goldReward);
-                stmt.setInt(2, gemsReward);
-                stmt.setString(3, username);
-                stmt.executeUpdate();
-            } catch (SQLException e) {
-                System.err.println("[DB] Failed to save rewards: " + e.getMessage());
+            try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+                Transaction tx = session.beginTransaction();
+                try {
+                    UserEntity userEntity = session.createQuery(
+                            "from UserEntity where username = :username", UserEntity.class)
+                            .setParameter("username", username)
+                            .uniqueResult();
+                    if (userEntity != null) {
+                        userEntity.setCurrency(userEntity.getCurrency() + goldReward);
+                        userEntity.setGems(userEntity.getGems() + gemsReward);
+                        session.merge(userEntity);
+                    }
+                    tx.commit();
+                } catch (Exception e) {
+                    tx.rollback();
+                    System.err.println("[Hibernate] Failed to save rewards: " + e.getMessage());
+                }
             }
             if (gemsReward > 0) serverState.addGems(username, gemsReward);
         }

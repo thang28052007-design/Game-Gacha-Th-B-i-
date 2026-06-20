@@ -3,15 +3,16 @@ package com.gacha.server.dao;
 import com.gacha.common.protocol.CardData;
 import com.gacha.common.protocol.CardPath;
 import com.gacha.common.protocol.SpecialAbility;
-import com.gacha.server.DatabaseConnection;
+import com.gacha.server.config.HibernateUtil;
+import com.gacha.server.entity.*;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
 
-import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * InventoryDAO handles all database operations for the inventory table.
- * Manages the cards that each player owns (their collection).
+ * InventoryDAO handles all database operations for the inventory table using Hibernate.
  */
 public class InventoryDAO {
 
@@ -20,20 +21,21 @@ public class InventoryDAO {
      */
     public List<CardData> findByUsername(String username, int page, int pageSize) {
         List<CardData> items = new ArrayList<>();
-        String sql = "SELECT i.*, c.name, c.rarity, c.path, c.special_ability " +
-                     "FROM inventory i JOIN cards c ON i.card_id = c.id " +
-                     "WHERE i.username = ? ORDER BY c.rarity DESC, c.name ASC LIMIT ? OFFSET ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            stmt.setInt(2, pageSize);
-            stmt.setInt(3, (page - 1) * pageSize);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    items.add(mapResultSetToCard(rs));
-                }
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            List<Object[]> results = session.createQuery(
+                    "select i, c from InventoryEntity i join CardEntity c on i.cardId = c.id " +
+                    "where i.username = :username order by c.rarity desc, c.name asc", Object[].class)
+                    .setParameter("username", username)
+                    .setFirstResult((page - 1) * pageSize)
+                    .setMaxResults(pageSize)
+                    .getResultList();
+
+            for (Object[] row : results) {
+                InventoryEntity i = (InventoryEntity) row[0];
+                CardEntity c = (CardEntity) row[1];
+                items.add(mapEntityToCard(i, c));
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.err.println("[InventoryDAO] findByUsername error: " + e.getMessage());
         }
         return items;
@@ -44,18 +46,19 @@ public class InventoryDAO {
      */
     public List<CardData> findAllByUsername(String username) {
         List<CardData> items = new ArrayList<>();
-        String sql = "SELECT i.*, c.name, c.rarity, c.path, c.special_ability " +
-                     "FROM inventory i JOIN cards c ON i.card_id = c.id " +
-                     "WHERE i.username = ? ORDER BY c.rarity DESC, c.name ASC";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            try (ResultSet rs = stmt.executeQuery()) {
-                while (rs.next()) {
-                    items.add(mapResultSetToCard(rs));
-                }
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            List<Object[]> results = session.createQuery(
+                    "select i, c from InventoryEntity i join CardEntity c on i.cardId = c.id " +
+                    "where i.username = :username order by c.rarity desc, c.name asc", Object[].class)
+                    .setParameter("username", username)
+                    .getResultList();
+
+            for (Object[] row : results) {
+                InventoryEntity i = (InventoryEntity) row[0];
+                CardEntity c = (CardEntity) row[1];
+                items.add(mapEntityToCard(i, c));
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.err.println("[InventoryDAO] findAllByUsername error: " + e.getMessage());
         }
         return items;
@@ -63,30 +66,33 @@ public class InventoryDAO {
 
     /**
      * Add a card to player's inventory (or increment quantity if already owned).
-     * Uses ON CONFLICT for upsert.
      */
     public boolean addCard(String username, CardData card) {
-        String sql;
-        if (DatabaseConnection.isMySQL()) {
-            sql = "INSERT INTO inventory (username, card_id, quantity, atk, def, hp) " +
-                  "VALUES (?, ?, 1, ?, ?, ?) " +
-                  "ON DUPLICATE KEY UPDATE quantity = quantity + 1";
-        } else {
-            sql = "INSERT INTO inventory (username, card_id, quantity, atk, def, hp) " +
-                  "VALUES (?, ?, 1, ?, ?, ?) " +
-                  "ON CONFLICT (username, card_id) DO UPDATE SET quantity = quantity + 1";
-        }
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            stmt.setString(2, card.getCardId());
-            stmt.setInt(3, card.getAtk());
-            stmt.setInt(4, card.getDef());
-            stmt.setInt(5, card.getHp());
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("[InventoryDAO] addCard error: " + e.getMessage());
-            return false;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Transaction tx = session.beginTransaction();
+            try {
+                InventoryId id = new InventoryId(username, card.getCardId());
+                InventoryEntity entity = session.get(InventoryEntity.class, id);
+                if (entity != null) {
+                    entity.setQuantity(entity.getQuantity() + 1);
+                    session.merge(entity);
+                } else {
+                    entity = new InventoryEntity();
+                    entity.setUsername(username);
+                    entity.setCardId(card.getCardId());
+                    entity.setQuantity(1);
+                    entity.setAtk(card.getAtk());
+                    entity.setDef(card.getDef());
+                    entity.setHp(card.getHp());
+                    session.persist(entity);
+                }
+                tx.commit();
+                return true;
+            } catch (Exception e) {
+                tx.rollback();
+                System.err.println("[InventoryDAO] addCard error: " + e.getMessage());
+                return false;
+            }
         }
     }
 
@@ -94,15 +100,23 @@ public class InventoryDAO {
      * Remove a card from player's inventory.
      */
     public boolean removeCard(String username, String cardId) {
-        String sql = "DELETE FROM inventory WHERE username = ? AND card_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            stmt.setString(2, cardId);
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("[InventoryDAO] removeCard error: " + e.getMessage());
-            return false;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Transaction tx = session.beginTransaction();
+            try {
+                InventoryId id = new InventoryId(username, cardId);
+                InventoryEntity entity = session.get(InventoryEntity.class, id);
+                if (entity != null) {
+                    session.remove(entity);
+                    tx.commit();
+                    return true;
+                }
+                tx.commit();
+                return false;
+            } catch (Exception e) {
+                tx.rollback();
+                System.err.println("[InventoryDAO] removeCard error: " + e.getMessage());
+                return false;
+            }
         }
     }
 
@@ -110,17 +124,11 @@ public class InventoryDAO {
      * Get quantity of a specific card for a user.
      */
     public int getCardQuantity(String username, String cardId) {
-        String sql = "SELECT quantity FROM inventory WHERE username = ? AND card_id = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            stmt.setString(2, cardId);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt("quantity");
-                }
-            }
-        } catch (SQLException e) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            InventoryId id = new InventoryId(username, cardId);
+            InventoryEntity entity = session.get(InventoryEntity.class, id);
+            return entity != null ? entity.getQuantity() : 0;
+        } catch (Exception e) {
             System.err.println("[InventoryDAO] getCardQuantity error: " + e.getMessage());
         }
         return 0;
@@ -130,16 +138,13 @@ public class InventoryDAO {
      * Count total inventory items for a user.
      */
     public int countByUsername(String username) {
-        String sql = "SELECT COUNT(*) FROM inventory WHERE username = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1);
-                }
-            }
-        } catch (SQLException e) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Long count = session.createQuery(
+                    "select count(i) from InventoryEntity i where i.username = :username", Long.class)
+                    .setParameter("username", username)
+                    .getSingleResult();
+            return count != null ? count.intValue() : 0;
+        } catch (Exception e) {
             System.err.println("[InventoryDAO] countByUsername error: " + e.getMessage());
         }
         return 0;
@@ -149,14 +154,12 @@ public class InventoryDAO {
      * Count total inventory entries across all users (for dashboard).
      */
     public int countAll() {
-        String sql = "SELECT COUNT(*) FROM inventory";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-            if (rs.next()) {
-                return rs.getInt(1);
-            }
-        } catch (SQLException e) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Long count = session.createQuery(
+                    "select count(i) from InventoryEntity i", Long.class)
+                    .getSingleResult();
+            return count != null ? count.intValue() : 0;
+        } catch (Exception e) {
             System.err.println("[InventoryDAO] countAll error: " + e.getMessage());
         }
         return 0;
@@ -166,29 +169,27 @@ public class InventoryDAO {
      * Save lineup to database.
      */
     public boolean saveLineup(String username, List<String> slots) {
-        String sql;
-        if (DatabaseConnection.isMySQL()) {
-            sql = "INSERT INTO player_lineups (username, slot_1, slot_2, slot_3, slot_4) " +
-                  "VALUES (?, ?, ?, ?, ?) " +
-                  "ON DUPLICATE KEY UPDATE slot_1 = VALUES(slot_1), slot_2 = VALUES(slot_2), " +
-                  "slot_3 = VALUES(slot_3), slot_4 = VALUES(slot_4)";
-        } else {
-            sql = "INSERT INTO player_lineups (username, slot_1, slot_2, slot_3, slot_4) " +
-                  "VALUES (?, ?, ?, ?, ?) " +
-                  "ON CONFLICT (username) DO UPDATE SET slot_1 = EXCLUDED.slot_1, " +
-                  "slot_2 = EXCLUDED.slot_2, slot_3 = EXCLUDED.slot_3, slot_4 = EXCLUDED.slot_4";
-        }
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            stmt.setString(2, slots.size() > 0 ? slots.get(0) : null);
-            stmt.setString(3, slots.size() > 1 ? slots.get(1) : null);
-            stmt.setString(4, slots.size() > 2 ? slots.get(2) : null);
-            stmt.setString(5, slots.size() > 3 ? slots.get(3) : null);
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("[InventoryDAO] saveLineup error: " + e.getMessage());
-            return false;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Transaction tx = session.beginTransaction();
+            try {
+                PlayerLineupEntity entity = session.get(PlayerLineupEntity.class, username);
+                if (entity == null) {
+                    entity = new PlayerLineupEntity();
+                    entity.setUsername(username);
+                }
+                entity.setSlot1(slots.size() > 0 ? slots.get(0) : null);
+                entity.setSlot2(slots.size() > 1 ? slots.get(1) : null);
+                entity.setSlot3(slots.size() > 2 ? slots.get(2) : null);
+                entity.setSlot4(slots.size() > 3 ? slots.get(3) : null);
+
+                session.merge(entity);
+                tx.commit();
+                return true;
+            } catch (Exception e) {
+                tx.rollback();
+                System.err.println("[InventoryDAO] saveLineup error: " + e.getMessage());
+                return false;
+            }
         }
     }
 
@@ -197,24 +198,17 @@ public class InventoryDAO {
      */
     public List<String> getLineup(String username) {
         List<String> slots = new ArrayList<>();
-        String sql = "SELECT slot_1, slot_2, slot_3, slot_4 FROM player_lineups WHERE username = ?";
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, username);
-            try (ResultSet rs = stmt.executeQuery()) {
-                if (rs.next()) {
-                    slots.add(rs.getString("slot_1"));
-                    slots.add(rs.getString("slot_2"));
-                    slots.add(rs.getString("slot_3"));
-                    slots.add(rs.getString("slot_4"));
-                } else {
-                    slots.add(null);
-                    slots.add(null);
-                    slots.add(null);
-                    slots.add(null);
-                }
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            PlayerLineupEntity entity = session.get(PlayerLineupEntity.class, username);
+            if (entity != null) {
+                slots.add(entity.getSlot1());
+                slots.add(entity.getSlot2());
+                slots.add(entity.getSlot3());
+                slots.add(entity.getSlot4());
+            } else {
+                for (int i = 0; i < 4; i++) slots.add(null);
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             System.err.println("[InventoryDAO] getLineup error: " + e.getMessage());
             slots.clear();
             for (int i = 0; i < 4; i++) slots.add(null);
@@ -223,31 +217,24 @@ public class InventoryDAO {
     }
 
     /**
-     * Maps a ResultSet row (joined with cards table) to a CardData object.
+     * Maps an InventoryEntity and CardEntity to a CardData object.
      */
-    private CardData mapResultSetToCard(ResultSet rs) throws SQLException {
-        String cardId = rs.getString("card_id");
-        String name = rs.getString("name");
-        String rarity = rs.getString("rarity");
-        int quantity = rs.getInt("quantity");
-        int atk = rs.getInt("atk");
-        int def = rs.getInt("def");
-        int hp = rs.getInt("hp");
-
+    private CardData mapEntityToCard(InventoryEntity i, CardEntity c) {
         CardPath path;
         try {
-            path = CardPath.valueOf(rs.getString("path"));
+            path = CardPath.valueOf(c.getPath());
         } catch (Exception e) {
             path = CardPath.HUY_DIET;
         }
 
         SpecialAbility ability;
         try {
-            ability = SpecialAbility.valueOf(rs.getString("special_ability"));
+            ability = SpecialAbility.valueOf(c.getSpecialAbility());
         } catch (Exception e) {
             ability = SpecialAbility.NONE;
         }
 
-        return new CardData(cardId, name, rarity, quantity, atk, def, hp, path, ability);
+        return new CardData(i.getCardId(), c.getName(), c.getRarity(), i.getQuantity(),
+                i.getAtk(), i.getDef(), i.getHp(), path, ability);
     }
 }

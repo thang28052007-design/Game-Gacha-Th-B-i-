@@ -140,6 +140,17 @@ public class CardData {
             if (url != null) {
                 return path;
             }
+            url = Thread.currentThread().getContextClassLoader().getResource("com/gacha/client/images/" + fileName);
+            if (url != null) {
+                return path;
+            }
+            ClassLoader cl = CardData.class.getClassLoader();
+            if (cl != null) {
+                url = cl.getResource("com/gacha/client/images/" + fileName);
+                if (url != null) {
+                    return path;
+                }
+            }
         } catch (Exception ignored) {}
         
         // Fallback to one of the 3 existing character images based on path prefix

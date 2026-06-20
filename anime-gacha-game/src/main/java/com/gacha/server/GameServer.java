@@ -125,6 +125,7 @@ public class GameServer {
             System.err.println("[SERVER] Error closing server socket: " + e.getMessage());
         }
         threadPool.shutdownNow();
+        com.gacha.server.config.HibernateUtil.shutdown();
         System.out.println("[SERVER] Server stopped.");
     }
 

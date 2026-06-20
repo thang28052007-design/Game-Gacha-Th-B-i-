@@ -38,7 +38,6 @@ com\gacha\server\dao\CardDAO.class
 com\gacha\client\controller\CollectionController.class
 com\gacha\client\component\CardView.class
 com\gacha\server\ClientHandler.class
-com\gacha\client\TestResource.class
 com\gacha\client\controller\DashboardController$1.class
 com\gacha\server\LineupEvaluator$EvaluationResult.class
 com\gacha\client\controller\LineupManagementController.class
